@@ -260,3 +260,40 @@ td { font-size: 13px; padding: 10px 8px; border-bottom: 1px solid var(--gridline
 .listing-form label { display: block; font-weight: 600; margin: 14px 0 4px; font-size: 14px; }
 .listing-form input, .listing-form textarea, .listing-form select { width: 100%; padding: 9px; border-radius: 6px; border: 1px solid var(--baseline); font-family: inherit; font-size: 14px; }
 .listing-form button { margin-top: 18px; }
+
+/* ============================================================================
+   Shared navigation, tables, badges and action buttons for the customer and admin pages
+   ============================================================================ */
+
+.site-navigation { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.nav-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+.nav-row-label { color: var(--gold); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+.nav-link { color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: var(--navy-light); }
+.nav-link:hover { background: var(--gold); color: var(--navy-dark); }
+.nav-select { margin-left: 6px; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--gold); font-family: inherit; font-size: 12px; }
+.topbar-inner { flex-wrap: wrap; }
+
+.page-wide { max-width: 1100px; margin: 24px auto; padding: 0 24px; }
+.page-wide h1 { color: var(--navy); }
+.data-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.data-table th { background: var(--navy); color: #fff; text-align: left; padding: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.data-table td { padding: 10px; border-top: 1px solid var(--gridline); font-size: 14px; vertical-align: top; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.small-button { border: 2px solid var(--navy); background: #fff; color: var(--navy); border-radius: 6px; padding: 5px 10px; font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit; }
+.small-button:hover { background: var(--navy); color: #fff; }
+.small-button.danger { border-color: var(--crimson); color: var(--crimson); }
+.small-button.danger:hover { background: var(--crimson); color: #fff; }
+.status-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--navy); color: var(--gold); }
+.filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.filter-bar select, .inline-form input, .inline-form select, .inline-form textarea { padding: 7px; border-radius: 6px; border: 1px solid var(--baseline); font-family: inherit; font-size: 14px; }
+.inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.card-box { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 3px solid var(--gold); padding: 16px; margin-bottom: 14px; }
+.card-box h2 { margin: 0 0 8px; font-size: 17px; color: var(--navy); }
+.muted-text { color: var(--ink-muted); font-size: 13px; }
+.review-item { border-top: 1px solid var(--gridline); padding: 8px 0; font-size: 14px; }
+.message-bubble { background: var(--bg); border-radius: 8px; padding: 6px 10px; margin: 4px 0; font-size: 13px; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.stat-tile { background: #fff; border-top: 3px solid var(--gold); border-radius: 10px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.stat-number { font-size: 26px; font-weight: 800; color: var(--navy); }
+td.row-actions { display: table-cell; }
+td.row-actions .small-button { margin: 2px 4px 2px 0; }

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Profile - Spartan Marketplace</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="index.html"><span class="logo-mark">S</span>Spartan Marketplace</a>
+      <div class="search-wrap"></div>
+      <nav class="site-navigation" id="siteNavigation"></nav>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <p class="error-banner hidden" id="profileErrorBanner"></p>
+    <p class="success-banner hidden" id="profileSuccessBanner"></p>
+
+    <div class="panel" id="profilePanel"></div>
+
+    <button type="button" class="btn btn-ghost" id="showSignUpButton">Create a new profile</button>
+
+    <div class="panel hidden" id="signUpPanel">
+      <h2>Create a new profile</h2>
+      <p class="muted-text">A campus .edu email is required. Login with Google is not built yet, so this form stands in for it.</p>
+      <form class="listing-form" id="signUpForm">
+        <label for="signUpEmailInput">Email (.edu)</label>
+        <input type="email" id="signUpEmailInput" />
+        <label for="signUpNameInput">Display name</label>
+        <input type="text" id="signUpNameInput" />
+        <label for="signUpBioInput">Bio</label>
+        <textarea id="signUpBioInput" rows="3"></textarea>
+        <button type="submit" class="btn btn-primary">Create profile</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="api-helper.js"></script>
+  <script src="demo-identity-customer.js"></script>
+  <script src="page-helpers.js"></script>
+  <script src="site-nav.js"></script>
+  <script src="profile.js"></script>
+</body>
+</html>

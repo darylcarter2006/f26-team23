@@ -3,8 +3,8 @@
 **Project Name:** Spartan Marketplace \
 **Team:** Daryl Carter (Customer/SysAdmin), Jonathan Hardeman III (Provider/Vendor) \
 **Course:** CSC 340\
-**Version:** 1.0\
-**Date:** 2026-09-17
+**Version:** 2.0\
+**Date:** 2026-12-09
 
 ---
 
@@ -330,10 +330,11 @@ Write each story as: **As a `<role>`, I want `<capability>`, so that `<benefit>`
 - Every account starts as a Customer; Vendor status is only granted through an approved Vendor Application — there is no self-service upgrade.
 - All moderation (Individual Listing review, report/chat review, vendor restriction) is manual in v1; no automated content moderation exists yet.
 - Login is limited to Google OAuth, and any Authenticated Action additionally requires .edu email verification, regardless of browsing access.
+- **Implementation note (final build):** Google OAuth is not built. Users are identified by id, a header "Acting as" menu switches between demo users, and `.edu` verification is a call to the verify endpoint. The Customer and SysAdmin stories (US-1 to US-9, US-30 to US-37) are implemented in the browser; see `backend/api/README.md` for the story-to-code map.
 - Off-campus meetups are allowed but require the customer to acknowledge a liability warning first; the platform is not liable for off-campus incidents.
 - Review-bombing (>10 bad reviews on one vendor within 24 hours) and serial bad-reviewing (>3 bad reviews from one user within a week) are the only automatically detected abuse patterns in v1; all other moderation is admin-initiated.
 
-**⚠ Open issue (unresolved):** There is currently no defined mechanism for designating a user as SysAdmin. The data model distinguishes Customer vs. Vendor (via an approved Vendor Application) and account standing (active/restricted/banned), but has no role or flag for platform staff. This needs to be resolved — a role column, a flag, or a dedicated admins table — before Admin Dashboard access control (US-30 through US-37) can actually be enforced.
+**Resolved — SysAdmin designation:** A user becomes a SysAdmin (role `ADMIN`) when their email matches the comma-separated `app.admin-emails` setting (environment variable `ADMIN_EMAILS`) at signup. Admin-only endpoints require an `X-Admin-Id` header that belongs to such a user, and admins cannot be restricted or banned.
 
 ---
 
@@ -342,8 +343,8 @@ Write each story as: **As a `<role>`, I want `<capability>`, so that `<benefit>`
 - **M2 High‑fidelity prototype** — core customer/provider flows fully interactive. 
 - **M3 Design** — architecture, schema, API outline. 
 - **M4 Backend API** — key endpoints + tests. 
-- **M5 Increment** — ≥2 use cases end‑to‑end. 
-- **M6 Final** — complete system & documentation. 
+- **M5 Increment** — ≥2 use cases end‑to‑end. *(Done: browse/search and create listing.)* 
+- **M6 Final** — complete system & documentation. *(Customer and SysAdmin stories complete; test plan in `docs/test-plan.md`.)* 
 
 ---
 

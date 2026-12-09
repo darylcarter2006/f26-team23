@@ -1,4 +1,4 @@
-// Browse and search page: loads categories and listings from the API and renders them.
+// Browse and search page: loads categories, customer listings and vendor products from the API and renders them.
 
 const SORT_VALUE_SENT_TO_API = {
   "newest": "newest",
@@ -54,6 +54,51 @@ function fetchListingsFromApi() {
   return sendApiRequest("/api/listings?" + buildListingsQueryString());
 }
 
+// Fetches the vendor products that match the current filters from the API.
+function fetchProductsFromApi() {
+  return sendApiRequest("/api/products?" + buildListingsQueryString());
+}
+
+// Converts an API listing into the shape the cards use.
+function convertListingToCardItem(listing) {
+  return {
+    detailPage: "listing.html?id=" + encodeURIComponent(listing.id),
+    typeLabel: "Listing",
+    title: listing.title,
+    price: listing.price,
+    categoryName: listing.categoryName,
+    ownerName: listing.sellerName,
+    photoUrls: listing.photoUrls,
+    createdAt: listing.createdAt,
+  };
+}
+
+// Converts an API vendor product into the shape the cards use.
+function convertProductToCardItem(product) {
+  return {
+    detailPage: "product.html?id=" + encodeURIComponent(product.id),
+    typeLabel: "Vendor product",
+    title: product.title,
+    price: product.price,
+    categoryName: product.categoryName,
+    ownerName: product.vendorName,
+    photoUrls: product.photoUrls,
+    createdAt: product.createdAt,
+  };
+}
+
+// Sorts the combined cards the same way the sort dropdown describes.
+function sortCardItems(cardItems) {
+  const sortValue = sortSelect.value;
+  if (sortValue === "price-asc") {
+    return cardItems.sort((first, second) => first.price - second.price);
+  }
+  if (sortValue === "price-desc") {
+    return cardItems.sort((first, second) => second.price - first.price);
+  }
+  return cardItems.sort((first, second) => new Date(second.createdAt) - new Date(first.createdAt));
+}
+
 // Fetches all categories from the API.
 function fetchCategoriesFromApi() {
   return sendApiRequest("/api/categories");
@@ -88,13 +133,13 @@ function selectCategory(categoryId) {
 }
 
 // Creates the photo area of a card, using a placeholder when the listing has no photo.
-function createCardPhoto(listing) {
+function createCardPhoto(cardItem) {
   const cardPhoto = document.createElement("div");
   cardPhoto.className = "card-photo";
-  if (listing.photoUrls.length > 0) {
+  if (cardItem.photoUrls.length > 0) {
     const photoImage = document.createElement("img");
-    photoImage.src = listing.photoUrls[0];
-    photoImage.alt = listing.title;
+    photoImage.src = cardItem.photoUrls[0];
+    photoImage.alt = cardItem.title;
     cardPhoto.appendChild(photoImage);
   } else {
     cardPhoto.textContent = "📦";
@@ -111,34 +156,41 @@ function createTextParagraph(className, text) {
 }
 
 // Creates the text area of a card: title, price, category and seller.
-function createCardBody(listing) {
+function createCardBody(cardItem) {
   const cardBody = document.createElement("div");
   cardBody.className = "card-body";
-  const categoryName = listing.categoryName || "Uncategorized";
-  cardBody.appendChild(createTextParagraph("card-title", listing.title));
-  cardBody.appendChild(createTextParagraph("card-price", "$" + listing.price));
-  cardBody.appendChild(createTextParagraph("card-meta", categoryName + " · " + listing.sellerName));
+  const categoryName = cardItem.categoryName || "Uncategorized";
+  cardBody.appendChild(createTextParagraph("card-title", cardItem.title));
+  cardBody.appendChild(createTextParagraph("card-price", "$" + cardItem.price));
+  cardBody.appendChild(createTextParagraph("card-meta", cardItem.typeLabel + " · " + categoryName + " · " + cardItem.ownerName));
   return cardBody;
 }
 
-// Creates one clickable listing card that links to the detail page.
-function createListingCard(listing) {
+// Creates one clickable card that links to the detail page.
+function createListingCard(cardItem) {
   const cardLink = document.createElement("a");
   cardLink.className = "card-link";
-  cardLink.href = "listing.html?id=" + encodeURIComponent(listing.id);
+  cardLink.href = cardItem.detailPage;
   const card = document.createElement("div");
   card.className = "card";
-  card.appendChild(createCardPhoto(listing));
-  card.appendChild(createCardBody(listing));
+  card.appendChild(createCardPhoto(cardItem));
+  card.appendChild(createCardBody(cardItem));
   cardLink.appendChild(card);
   return cardLink;
 }
 
-// Shows the listing cards, the result count and the empty state.
-function renderListingCards(listings) {
-  listingCardsContainer.replaceChildren(...listings.map(createListingCard));
-  resultsCount.textContent = "Showing " + listings.length + " listings";
-  emptyState.classList.toggle("hidden", listings.length > 0);
+// Shows the cards, the result count and the empty state.
+function renderListingCards(cardItems) {
+  listingCardsContainer.replaceChildren(...cardItems.map(createListingCard));
+  resultsCount.textContent = "Showing " + cardItems.length + " items";
+  emptyState.classList.toggle("hidden", cardItems.length > 0);
+}
+
+// Fetches listings and products, then returns them combined and sorted as cards.
+async function fetchAllCardItems() {
+  const listings = await fetchListingsFromApi();
+  const products = await fetchProductsFromApi();
+  return sortCardItems(listings.map(convertListingToCardItem).concat(products.map(convertProductToCardItem)));
 }
 
 // Loads categories and listings, showing an error banner if either request fails.
@@ -146,7 +198,7 @@ async function loadCategoriesAndListings() {
   hideErrorMessage();
   try {
     renderCategoryButtons(await fetchCategoriesFromApi());
-    renderListingCards(await fetchListingsFromApi());
+    renderListingCards(await fetchAllCardItems());
   } catch (loadError) {
     listingCardsContainer.replaceChildren();
     resultsCount.textContent = "";

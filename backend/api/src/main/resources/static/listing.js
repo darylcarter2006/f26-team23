@@ -34,6 +34,23 @@ function renderListingDetails(listing) {
   listingDetailPanel.appendChild(createDetailRow("Category", listing.categoryName || "Uncategorized"));
   listingDetailPanel.appendChild(createDetailRow("Seller", listing.sellerName));
   listingDetailPanel.appendChild(createDetailRow("Status", listing.status));
+  if (listing.status === "LIVE") {
+    listingDetailPanel.appendChild(createActionButton("Request to Buy", "btn btn-primary", () => sendListingPurchase(listing.id)));
+  }
+}
+
+// Starts a purchase on the listing as the current user and shows the result.
+async function sendListingPurchase(listingId) {
+  const purchaseMessage = document.getElementById("purchaseMessage");
+  try {
+    await sendApiRequest("/api/listings/" + encodeURIComponent(listingId) + "/transactions",
+      buildJsonRequestOptions("POST", { buyerId: getCurrentUserId() }));
+    purchaseMessage.className = "success-banner";
+    purchaseMessage.textContent = "Request sent. Follow it on My Transactions.";
+  } catch (purchaseError) {
+    purchaseMessage.className = "error-banner";
+    purchaseMessage.textContent = purchaseError.message;
+  }
 }
 
 // Shows a "Listing not found" message with a link back to the home page.
