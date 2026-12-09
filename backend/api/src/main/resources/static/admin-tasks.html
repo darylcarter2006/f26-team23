@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Admin Tasks - Spartan Marketplace</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="index.html"><span class="logo-mark">S</span>Spartan Marketplace</a>
+      <div class="search-wrap"></div>
+      <nav class="site-navigation" id="siteNavigation"></nav>
+    </div>
+  </header>
+
+  <main class="page-wide">
+    <h1>Admin Tasks</h1>
+    <p class="error-banner hidden" id="adminErrorBanner"></p>
+    <p class="success-banner hidden" id="adminSuccessBanner"></p>
+    <p class="muted-text">The system creates these automatically: more than 10 reviews rated 1-2 on one vendor in 24 hours (review-bombing), or more than 3 from one reviewer in 7 days (serial bad reviewer).</p>
+    <div class="filter-bar"><label for="statusFilterSelect">Status</label>
+      <select id="statusFilterSelect"><option value="OPEN">Open</option><option value="RESOLVED">Resolved</option><option value="">All</option></select></div>
+    <div id="adminContentContainer"></div>
+  </main>
+
+  <script src="api-helper.js"></script>
+  <script src="demo-identity-customer.js"></script>
+  <script src="page-helpers.js"></script>
+  <script src="site-nav.js"></script>
+  <script src="admin-tasks.js"></script>
+</body>
+</html>

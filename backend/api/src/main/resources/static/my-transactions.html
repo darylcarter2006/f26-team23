@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>My Transactions - Spartan Marketplace</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="index.html"><span class="logo-mark">S</span>Spartan Marketplace</a>
+      <div class="search-wrap"></div>
+      <nav class="site-navigation" id="siteNavigation"></nav>
+    </div>
+  </header>
+
+  <main class="page-wide">
+    <h1>My transactions</h1>
+    <p class="error-banner hidden" id="transactionsErrorBanner"></p>
+    <p class="success-banner hidden" id="transactionsSuccessBanner"></p>
+
+    <h2>Requests to buy my products</h2>
+    <div id="vendorRequestsContainer"></div>
+
+    <h2>My buy requests</h2>
+    <div id="myBuyRequestsContainer"></div>
+
+    <h2>Transactions</h2>
+    <div id="transactionsContainer"></div>
+  </main>
+
+  <script src="api-helper.js"></script>
+  <script src="demo-identity-customer.js"></script>
+  <script src="page-helpers.js"></script>
+  <script src="site-nav.js"></script>
+  <script src="my-transactions.js"></script>
+</body>
+</html>

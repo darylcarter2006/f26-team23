@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Product - Spartan Marketplace</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="index.html"><span class="logo-mark">S</span>Spartan Marketplace</a>
+      <div class="search-wrap"></div>
+      <nav class="site-navigation" id="siteNavigation"></nav>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <p class="error-banner hidden" id="productErrorBanner"></p>
+    <p class="success-banner hidden" id="productSuccessBanner"></p>
+    <div class="panel" id="productDetailPanel"></div>
+    <div class="panel" id="productReviewsPanel"></div>
+  </main>
+
+  <script src="api-helper.js"></script>
+  <script src="demo-identity-customer.js"></script>
+  <script src="page-helpers.js"></script>
+  <script src="site-nav.js"></script>
+  <script src="product.js"></script>
+</body>
+</html>

@@ -144,6 +144,33 @@ classDiagram
     User "0..1" -- "0..*" AdminTask
 ```
 
+## Use cases to implementation
+
+Pages are in `src/main/resources/static` (plain HTML + JavaScript `fetch`, served by this application). Each row follows one story through Model-View-Controller: page (view) to controller to service to entity and repository (model). Controllers are `*Controller`, services `*Service`, repositories `*Repository` in the matching packages.
+
+| Story | Page(s) | Controller | Service | Entity / repository |
+| --- | --- | --- | --- | --- |
+| US-1 Profile | `profile.html` | `UserController` | `UserService` | `User` / `UserRepository` |
+| US-2 Browse and search | `index.html`, `app.js` | `ListingController`, `ProductController`, `CategoryController` | `ListingService`, `ProductService`, `CategoryService` | `Listing`, `Product`, `Category` |
+| US-3 Details | `listing.html`, `product.html` | `ListingController`, `ProductController` | `ListingService`, `ProductService`, `ReviewService` | `Listing`, `Product`, `Review` |
+| US-4 Request to Buy | `product.html`, `listing.html`, `my-transactions.html` | `ProductController`, `BuyRequestController`, `ListingController` | `BuyRequestService`, `TransactionService` | `BuyRequest`, `Transaction` |
+| US-5 Create listing | `create-listing.html` | `ListingController` | `ListingService` | `Listing`, `ListingPhoto` |
+| US-6 Mark sold | `my-listings.html` | `ListingController` | `ListingService` | `Listing` |
+| US-7 Review | `my-transactions.html`, `product.html` | `TransactionController` | `ReviewService` | `Review` / `ReviewRepository` |
+| US-8 Meetup | `my-transactions.html` | `TransactionController`, `MeetupLocationController` | `TransactionService`, `MeetupLocationService` | `Transaction`, `MeetupLocation` |
+| US-9 Report | `my-transactions.html` | `ReportController` | `ReportService` | `Report` / `ReportRepository` |
+| US-30 Vendor applications | `admin-applications.html` | `VendorApplicationController` | `VendorService` | `VendorApplication`, `Vendor` |
+| US-31 Restrict or ban | `admin-users.html` | `UserController` | `UserService` | `User` |
+| US-32 Moderate listings | `admin-review.html` | `ListingController` | `ListingService` | `Listing` |
+| US-33 Hide vendor products | `admin-vendors.html` | `VendorController` | `VendorService` | `Vendor`, `Product` |
+| US-34 Moderate reports and reviews | `admin-reports.html` | `ReportController`, `ReviewController` | `ReportService`, `ReviewService` | `Report`, `Review` |
+| US-35 and US-36 Detect abuse | `admin-tasks.html` | `AdminTaskController` | `AdminTaskService` (tasks are created by `ReviewService` when a review is posted) | `AdminTask` / `AdminTaskRepository` |
+| US-37 Statistics | `admin-statistics.html` | `StatisticsController` | `StatisticsService` | reads many repositories |
+| Messaging (chat on a transaction) | `my-transactions.html` | `ConversationController` | `ConversationService` | `Conversation`, `Message` |
+| Vendor stories (Provider) | `vendor-apply.html`, `vendor-products.html` | `VendorApplicationController`, `VendorController`, `ProductController` | `VendorService`, `ProductService` | `Vendor`, `Product` |
+
+The pages act as demo users because login is not built: customer and admin pages use `demo-identity-customer.js` (and the "Acting as" menu), the vendor pages use `demo-identity.js` (its two ids were updated to this database's admin user and the Demo Applicant user). Sample data for a fresh database is in `demo-requests.md`; a Postman collection is in `postman-collection.json`.
+
 ## Run locally
 
 Requires JDK 21+. The database connection string comes from the environment only; never commit it.
@@ -164,7 +191,7 @@ Deploy: `Dockerfile` (multi-stage JDK build, JRE run, `java -jar`). On Render us
 - **No login yet.** The caller identifies themselves by id: SysAdmin endpoints need an `X-Admin-Id` header (must be a user with role ADMIN), and actions by a user take `actorId` / `userId` / `buyerId` etc. in the body or query. Banned or restricted accounts get `403` on write actions; actions that require an authenticated user also need `.edu` verification.
 - **SysAdmins:** an account whose email is listed in `ADMIN_EMAILS` becomes an ADMIN when it signs up.
 - **Status codes:** create `201`, delete `204`, missing id `404`, invalid input `400`, wrong role or account standing `403`, rule violations (out of stock, duplicate, wrong state) `409`.
-- **Prices** are integer cents. Provider = Vendor in the code (`/api/vendors`).
+- **Prices** are whole-dollar integers (the pages show `$` plus the number). Provider = Vendor in the code (`/api/vendors`).
 
 ## Endpoints
 

@@ -135,3 +135,5 @@ classDiagram
     Vendor "0..1" -- "0..*" AdminTask
     User "0..1" -- "0..*" AdminTask
 ```
+
+_Last checked against the entity package on 2026-12-09: all 18 entity classes are shown. The `Review` class also has a `Product` and `Vendor` link, and prices on `Product` and `Listing` are whole dollars._
