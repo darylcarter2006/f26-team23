@@ -56,7 +56,7 @@ function createDecisionButton(buttonLabel, buttonClass, application, decision) {
   decisionButton.type = "button";
   decisionButton.className = "mini-btn " + buttonClass;
   decisionButton.textContent = buttonLabel;
-  decisionButton.addEventListener("click", () => decideApplication(application, decision, decisionButton));
+  decisionButton.addEventListener("click", () => decideApplication(application, decision, decisionButton.parentElement));
   return decisionButton;
 }
 
@@ -114,6 +114,8 @@ async function loadApplications() {
   const requestPath = "/api/vendor-applications" + (selectedStatus ? "?status=" + encodeURIComponent(selectedStatus) : "");
   try {
     const applications = await sendApiRequest(requestPath, buildAdminRequestOptions("GET"));
+    // Oldest first, so the admin reviews applications in the order they were submitted.
+    applications.sort((first, second) => new Date(first.createdAt) - new Date(second.createdAt));
     renderApplications(applications);
   } catch (loadError) {
     renderApplications([]);
@@ -122,8 +124,11 @@ async function loadApplications() {
 }
 
 // Approves or rejects one application, then reloads the list from the API.
-async function decideApplication(application, decision, clickedButton) {
-  clickedButton.disabled = true;
+// Both buttons in the row are disabled so a second click cannot send a conflicting decision.
+async function decideApplication(application, decision, actionButtons) {
+  for (const button of actionButtons.querySelectorAll("button")) {
+    button.disabled = true;
+  }
   try {
     await sendApiRequest(
       "/api/vendor-applications/" + encodeURIComponent(application.id) + "/" + decision,
