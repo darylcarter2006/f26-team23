@@ -129,12 +129,14 @@ Shown live: 1 to 6 (Customer and SysAdmin, about 4.5 minutes of the shared 8) an
   1. Request http://localhost:8080/api/listings and http://localhost:8080/api/products 10 times each with curl and record the total time.
   2. Open the home page and filter by category.
 - **Expected Outcome:** At least 95% of requests finish within 2 seconds.
+- **Measured result (2026-12-09, curl against http://localhost:8080, 10 requests each):** listings 0.49 to 0.66 s, products 0.32 to 0.34 s. All requests were under 2 seconds.
 
 **Scenario P2: Admin statistics load in under 2 seconds**
 - **Setup:** Server running; admin logged in as the demo admin
 - **Steps:**
   1. Open the Statistics page 10 times and record how long the numbers take to appear.
 - **Expected Outcome:** The tiles and tables appear within 2 seconds each time.
+- **Measured result (2026-12-09, curl against http://localhost:8080/api/statistics, 10 requests):** 0.47 to 0.53 s, under 2 seconds.
 
 ### Security & Privacy Requirements
 

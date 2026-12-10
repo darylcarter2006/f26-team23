@@ -4,12 +4,14 @@ const adminErrorBanner = document.getElementById("adminErrorBanner");
 const adminSuccessBanner = document.getElementById("adminSuccessBanner");
 const adminContentContainer = document.getElementById("adminContentContainer");
 
+const DECISION_PAST_TENSE = { approve: "approved", reject: "rejected" };
+
 // Approves or rejects a listing and reloads the queue.
 async function decideListing(listing, decision) {
   hideBanner(adminErrorBanner);
   try {
     await sendApiRequest("/api/listings/" + listing.id + "/" + decision, buildAdminRequestOptions("PUT"));
-    showBannerMessage(adminSuccessBanner, '"' + listing.title + '" was ' + decision + "d.");
+    showBannerMessage(adminSuccessBanner, '"' + listing.title + '" was ' + DECISION_PAST_TENSE[decision] + ".");
     loadPendingListings();
   } catch (decisionError) {
     hideBanner(adminSuccessBanner);
