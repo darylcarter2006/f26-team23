@@ -22,6 +22,8 @@ const cancelEditButton = document.getElementById("cancelEditButton");
 const vendorsById = new Map();
 // The id of the product being edited, or null when the form is adding a new product.
 let editingProductId = null;
+// Photos after the first on the product being edited. The form only edits the first photo, so these are kept as is.
+let extraPhotoUrls = [];
 
 // Shows an error message at the top of the page and hides any success message.
 function showError(errorMessage) {
@@ -148,6 +150,7 @@ async function loadProducts() {
 // Puts the form back into "add a product" mode with empty fields.
 function resetFormToAddMode() {
   editingProductId = null;
+  extraPhotoUrls = [];
   productForm.reset();
   formHeading.textContent = "Add a Product";
   saveProductButton.textContent = "Add Product";
@@ -166,6 +169,7 @@ async function startEditingProduct(productId) {
     stockInput.value = product.stockCount;
     categorySelect.value = product.categoryId || "";
     photoUrlInput.value = product.photoUrls.length > 0 ? product.photoUrls[0] : "";
+    extraPhotoUrls = product.photoUrls.slice(1);
     formHeading.textContent = "Edit Product";
     saveProductButton.textContent = "Save Changes";
     cancelEditButton.classList.remove("hidden");
@@ -216,7 +220,7 @@ function buildProductRequestBody() {
     price: readWholeNumber(priceInput),
     stockCount: readWholeNumber(stockInput),
     categoryId: categorySelect.value || null,
-    photoUrls: photoUrl ? [photoUrl] : [],
+    photoUrls: photoUrl ? [photoUrl, ...extraPhotoUrls] : [...extraPhotoUrls],
   };
 }
 
