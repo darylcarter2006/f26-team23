@@ -19,13 +19,13 @@ public final class VendorDto {
 
     public record ApplicationRequest(
             @NotNull UUID userId,
-            @NotBlank String businessName,
+            @NotBlank @Size(max = 255) String businessName,
             @Size(max = 2000) String businessDescription,
-            @NotBlank String whatSelling,
-            String licensesHeld,
-            String desiredSellingLocation,
+            @NotBlank @Size(max = 255) String whatSelling,
+            @Size(max = 255) String licensesHeld,
+            @Size(max = 255) String desiredSellingLocation,
             @Min(1) Integer teamSize,
-            @NotBlank String studentId) {
+            @NotBlank @Size(max = 255) String studentId) {
     }
 
     public record ApplicationResponse(UUID id, UUID userId, String businessName, String businessDescription,

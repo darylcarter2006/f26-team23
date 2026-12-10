@@ -1,15 +1,15 @@
 **Project Name:** Spartan Marketplace  
 **Version:** 1.0  
 **Date:** 2026-12-09  
-**Purpose:** Verify that every Customer and SysAdmin use case works from the browser through the API to the Neon database, and give a short scenario for the 8-minute final demo.
+**Purpose:** Verify that every Customer, Provider and SysAdmin use case works from the browser through the API to the Neon database, and give a short scenario for the 8-minute final demo.
 
 ## Actors
-- Provider P: a vendor who sells stocked products and answers buy requests (Demo Vendor, Spartan Tech Exchange). Provider scenarios are added by the Provider team member.
+- Provider P: a vendor team member who sells stocked products and answers Requests to Buy (Demo Vendor, owner of Spartan Tech Exchange). Demo Applicant is a verified customer who applies to become a provider.
 - Customer C: a .edu-verified student who browses, buys, sells, reviews and reports (Demo Customer is the seller, Demo Buyer is the buyer).
 - SysAdmin A: platform staff whose email is listed in ADMIN_EMAILS (the admin user).
 
 ## Use Cases
-Shown live (about 4.5 minutes of the shared 8): 1 to 6. Mentioned in one line each: 7 to 16. All scenarios can be run in any order against the seeded demo data. Use the **Acting as** menu in the page header to switch between Demo Customer, Demo Buyer and Demo Vendor (it stands in for the Google login described in the README).
+Shown live: 1 to 6 (Customer and SysAdmin, about 4.5 minutes of the shared 8) and 17 to 18 (Provider, about 2 minutes). Mentioned in one line each: 7 to 16 and 19 to 23. All scenarios can be run in any order against the seeded demo data. Use the **Acting as** menu in the page header to switch between Demo Customer, Demo Buyer and Demo Vendor (it stands in for the Google login described in the README).
 
 #### 1. Customer: US-2 — Browse and search listings and products (shown live)
 1. Customer C1 opens http://localhost:8080/index.html and sees listings and vendor products from the database.
@@ -83,8 +83,41 @@ Shown live (about 4.5 minutes of the shared 8): 1 to 6. Mentioned in one line ea
 1. SysAdmin A1 opens Vendor Applications and sees the pending application from Campus Bakes.
 2. A1 clicks Approve (or Reject); the application status changes and an approved application creates a vendor.
 
-#### 17. Provider: to be added
-1. Provider scenarios (vendor application, products, accepting requests) are added by the Provider team member.
+#### 17. Provider: US-20 — Apply to become a Vendor (shown live)
+1. Demo Applicant opens http://localhost:8080/vendor-apply.html, leaves Business name blank and clicks Submit Application; the message "Please enter your business name." appears and nothing is sent.
+2. The applicant fills in Business name "Spartan Study Supplies", What are you selling "Notebooks and pens", Team size 2 and a Student ID, then submits; the page shows "Application for "Spartan Study Supplies" submitted. Status: PENDING."
+3. The applicant submits the same form again; the page shows "A vendor application is already pending for this user" and no second application is created.
+4. SysAdmin A1 opens Vendor Applications; the new application is listed as Pending with its business name, team size and student ID. The applicant is still a customer (no new vendor appears on the Vendor Products page) until A1 approves it (see 16).
+
+#### 18. Provider: US-23 — Publish and manage a Product catalog (shown live)
+1. Provider P1 opens Vendor Products and chooses Spartan Tech Exchange; its two products are listed with price, stock and last-updated date.
+2. P1 adds a product with title "USB-C Charger", price 15 and stock -1 and clicks Add Product; the message "Stock count must be a whole number, 0 or more." appears.
+3. P1 changes stock to 4 and clicks Add Product; "USB-C Charger" was added and appears in the table.
+4. P1 clicks Edit on the TI-84 Plus Calculator, changes the price and the stock count and clicks Save Changes; the table shows the new values.
+5. C1 opens the home page and the TI-84 product page; the new price and the new In stock count are shown, and "USB-C Charger" appears in the results.
+
+#### 19. Provider: US-24 — Reject a Request to Buy (one-line mention)
+1. Demo Buyer opens the Scientific Calculator, notes the In stock count and sends a Request to Buy for quantity 1; the In stock count drops by 1 because the stock is held.
+2. P1 (Demo Vendor) opens My Transactions and clicks Reject on the PENDING request; its status changes to REJECTED.
+3. Demo Buyer reloads the product page; the In stock count is back to the original number. (Accepting a request is covered in 5.)
+
+#### 20. Provider: US-25 and US-27 — Message the buyer and confirm the sale (one-line mention)
+1. After accepting a request (5), P1 clicks Messages on the ACTIVE transaction, types a pickup time and clicks Send.
+2. Demo Buyer opens Messages on the same transaction and sees the vendor's message in the same thread.
+3. P1 clicks Confirm meetup and Confirm sale after the buyer does (6); the transaction is COMPLETED only once both sides have confirmed the sale.
+
+#### 21. Provider: US-21 — Manage the vendor profile (one-line mention, API)
+1. P1 sends PUT http://localhost:8080/api/vendors/<VENDOR_ID> with the Demo Vendor's id as actorId, a new businessDescription and a photo URL in photos; the response shows the new values.
+2. GET http://localhost:8080/api/vendors/<VENDOR_ID> returns the same new values. The same PUT with Demo Buyer's id as actorId is refused with 403.
+
+#### 22. Provider: US-22 — Manage vendor team access (one-line mention, API)
+1. P1 sends POST http://localhost:8080/api/vendors/<VENDOR_ID>/team with the owner's id as actorId and Demo Customer's id as userId; the response is 201 with role MEMBER.
+2. Demo Customer can now add a product for Spartan Tech Exchange (POST /api/products with her id as actorId succeeds).
+3. P1 sends DELETE /api/vendors/<VENDOR_ID>/team/<DEMO_CUSTOMER_ID>?actorId=<OWNER_ID>; the response is 204 and her next product request is refused with 403. Trying to remove the owner is refused with "The vendor owner cannot be removed".
+
+#### 23. Provider: US-26 — View customer analytics (one-line mention, API)
+1. P1 sends GET http://localhost:8080/api/vendors/<VENDOR_ID>/statistics?actorId=<OWNER_ID>; the response lists completed and active transaction counts, the 5/5 review with averageRating 5.0, the transaction history and the report history.
+2. The same request with Demo Buyer's id as actorId is refused with 403.
 
 ## CROSS-CUTTING TEST SCENARIOS (Non-Functional Requirements)
 
@@ -119,6 +152,14 @@ Shown live (about 4.5 minutes of the shared 8): 1 to 6. Mentioned in one line ea
   2. The throwaway customer tries to create a listing or send a Request to Buy.
   3. A1 restores the account.
 - **Expected Outcome:** The write action is refused with 403 while the account is restricted, and works again after it is restored.
+
+**Scenario S3: Only a vendor's own team can change its products and requests**
+- **Setup:** Spartan Tech Exchange has products and a pending Request to Buy from Demo Buyer
+- **Steps:**
+  1. Send PUT http://localhost:8080/api/products/<TI84_PRODUCT_ID> with Demo Buyer's id as actorId and a price of 1.
+  2. Send PUT http://localhost:8080/api/buy-requests/<BUY_REQUEST_ID>/accept with Demo Buyer's id as actorId.
+  3. Demo Buyer sends a Request to Buy for more than the product's In stock count.
+- **Expected Outcome:** Steps 1 and 2 are refused with 403 and nothing changes; step 3 is refused with "Product is unavailable or has insufficient stock" and the stock count does not go below 0.
 
 ### Usability Requirements
 
