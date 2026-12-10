@@ -83,9 +83,24 @@ async function loadCategories() {
   }
 }
 
-// Formats an ISO timestamp from the API as a short local date, or "-" when missing.
+// Formats an ISO timestamp from the API as a local date and time, or "-" when missing.
 function formatUpdatedDate(isoTimestamp) {
-  return isoTimestamp ? new Date(isoTimestamp).toLocaleDateString() : "-";
+  return isoTimestamp ? new Date(isoTimestamp).toLocaleString() : "-";
+}
+
+// Stock counts at or below this number get a "Low stock" badge.
+const LOW_STOCK_THRESHOLD = 2;
+
+// Creates the stock cell: the count, plus an "Out of stock" or "Low stock" badge when stock is running out.
+function createStockCell(stockCount) {
+  const stockCell = createTextCell(stockCount);
+  if (stockCount <= LOW_STOCK_THRESHOLD) {
+    const stockBadge = document.createElement("span");
+    stockBadge.className = "status-chip stock-badge " + (stockCount === 0 ? "critical" : "pending");
+    stockBadge.textContent = stockCount === 0 ? "Out of stock" : "Low stock";
+    stockCell.appendChild(stockBadge);
+  }
+  return stockCell;
 }
 
 // Creates a table cell containing plain text.
@@ -107,7 +122,7 @@ function createProductRow(product) {
 
   productRow.appendChild(createTextCell(product.categoryName || "-"));
   productRow.appendChild(createTextCell("$" + product.price));
-  productRow.appendChild(createTextCell(product.stockCount));
+  productRow.appendChild(createStockCell(product.stockCount));
   productRow.appendChild(createTextCell(formatUpdatedDate(product.updatedAt)));
 
   const actionsCell = document.createElement("td");

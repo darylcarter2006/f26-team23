@@ -23,3 +23,4 @@
 .btn-secondary { background: #fff; color: var(--navy); border-color: var(--navy); }
 
 .status-chip.approved { background: #E4F7E4; color: #0C6E0C; }
+.status-chip.stock-badge { margin-left: 8px; }
