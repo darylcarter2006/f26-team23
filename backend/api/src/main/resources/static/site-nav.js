@@ -11,6 +11,7 @@ const CUSTOMER_LINKS = [
 const VENDOR_LINKS = [
   { label: "Become a Vendor", href: "vendor-apply.html" },
   { label: "Vendor Products", href: "vendor-products.html" },
+  { label: "Vendor Profile", href: "vendor-profile.html" },
 ];
 
 const ADMIN_LINKS = [
