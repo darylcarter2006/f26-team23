@@ -178,6 +178,20 @@ function createReviewForm(transaction) {
   return form;
 }
 
+// Shows the buyer's existing review of a completed purchase, or the review form when there is none yet.
+async function createReviewSection(transaction) {
+  try {
+    const productReviews = await sendApiRequest("/api/products/" + transaction.productId + "/reviews");
+    const existingReview = productReviews.find((review) => review.transactionId === transaction.id);
+    if (existingReview) {
+      return createElementWithText("p", "detail-row", "Your review: " + existingReview.rating + "/5" + (existingReview.comment ? " - " + existingReview.comment : ""));
+    }
+  } catch (reviewLookupError) {
+    // If the reviews cannot be loaded, fall back to the form; the server still refuses a second review.
+  }
+  return createReviewForm(transaction);
+}
+
 // Creates the report form (US-9) for a transaction.
 function createReportForm(transaction) {
   const reasonInput = document.createElement("input");
@@ -244,7 +258,7 @@ async function createTransactionCard(transaction) {
     card.appendChild(buttons);
   }
   if (transaction.status === "COMPLETED" && isBuyer && transaction.productId) {
-    card.appendChild(createReviewForm(transaction));
+    card.appendChild(await createReviewSection(transaction));
   }
   card.appendChild(createReportForm(transaction));
   const messagesContainer = createElementWithText("div", "");
