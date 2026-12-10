@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vendor Profile - Spartan Marketplace</title>
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="vendor-pages.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="index.html"><span class="logo-mark">S</span>Spartan Marketplace</a>
+      <div class="search-wrap"></div>
+      <nav class="site-navigation" id="siteNavigation"></nav>
+    </div>
+  </header>
+
+  <main class="page-content wide">
+    <p class="error-banner hidden" id="errorBanner"></p>
+    <p class="success-banner hidden" id="successBanner"></p>
+
+    <div class="panel hidden" id="notVendorPanel">
+      <h1>Vendor Profile</h1>
+      <p class="page-sub-text">You are not a vendor yet. Apply first, and once an admin approves you, your vendor profile appears here.</p>
+      <a class="btn btn-primary" href="vendor-apply.html">Become a Vendor</a>
+    </div>
+
+    <div class="hidden" id="vendorProfileContent">
+      <section class="vendor-hero" id="vendorHero">
+        <div class="vendor-hero-cover" id="vendorHeroCover"></div>
+        <div class="vendor-hero-body">
+          <div class="vendor-avatar" id="vendorAvatar"></div>
+          <div>
+            <h1 class="vendor-name" id="vendorName"></h1>
+            <p class="vendor-since" id="vendorSince"></p>
+            <p class="vendor-description" id="vendorDescription"></p>
+          </div>
+        </div>
+      </section>
+
+      <div class="vendor-stats">
+        <div class="stat-tile"><p class="stat-label">Active products</p><p class="stat-value" id="productCountValue">-</p></div>
+        <div class="stat-tile"><p class="stat-label">Average rating</p><p class="stat-value" id="averageRatingValue">-</p></div>
+        <div class="stat-tile"><p class="stat-label">Reviews</p><p class="stat-value" id="reviewCountValue">-</p></div>
+      </div>
+
+      <div class="panel">
+        <h2>Photos</h2>
+        <div class="vendor-gallery" id="vendorGallery"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Edit profile</h2>
+        <p class="page-sub-text">Changes appear on your public profile as soon as you save.</p>
+        <form class="listing-form" id="vendorProfileForm" novalidate>
+          <label for="businessNameInput">Business name <span class="required-mark">*</span></label>
+          <input type="text" id="businessNameInput" maxlength="255" />
+
+          <label for="businessDescriptionInput">Business description</label>
+          <textarea id="businessDescriptionInput" rows="4" maxlength="2000"></textarea>
+
+          <label for="photoUrlsInput">Photo URLs</label>
+          <textarea id="photoUrlsInput" rows="3" placeholder="https://example.com/photo.jpg"></textarea>
+          <p class="field-hint">One link per line. The first photo is used as your cover image.</p>
+
+          <div class="button-row">
+            <button type="submit" class="btn btn-primary" id="saveProfileButton">Save changes</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Recent reviews</h2>
+        <div id="reviewsList"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="api-helper.js"></script>
+  <script src="demo-identity-customer.js"></script>
+  <script src="page-helpers.js"></script>
+  <script src="site-nav.js"></script>
+  <script src="vendor-profile.js"></script>
+</body>
+</html>

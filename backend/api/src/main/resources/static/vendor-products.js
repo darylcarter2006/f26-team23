@@ -22,6 +22,8 @@ const cancelEditButton = document.getElementById("cancelEditButton");
 const vendorsById = new Map();
 // The id of the product being edited, or null when the form is adding a new product.
 let editingProductId = null;
+// Photos after the first on the product being edited. The form only edits the first photo, so these are kept as is.
+let extraPhotoUrls = [];
 
 // Shows an error message at the top of the page and hides any success message.
 function showError(errorMessage) {
@@ -81,9 +83,24 @@ async function loadCategories() {
   }
 }
 
-// Formats an ISO timestamp from the API as a short local date, or "-" when missing.
+// Formats an ISO timestamp from the API as a local date and time, or "-" when missing.
 function formatUpdatedDate(isoTimestamp) {
-  return isoTimestamp ? new Date(isoTimestamp).toLocaleDateString() : "-";
+  return isoTimestamp ? new Date(isoTimestamp).toLocaleString() : "-";
+}
+
+// Stock counts at or below this number get a "Low stock" badge.
+const LOW_STOCK_THRESHOLD = 2;
+
+// Creates the stock cell: the count, plus an "Out of stock" or "Low stock" badge when stock is running out.
+function createStockCell(stockCount) {
+  const stockCell = createTextCell(stockCount);
+  if (stockCount <= LOW_STOCK_THRESHOLD) {
+    const stockBadge = document.createElement("span");
+    stockBadge.className = "status-chip stock-badge " + (stockCount === 0 ? "critical" : "pending");
+    stockBadge.textContent = stockCount === 0 ? "Out of stock" : "Low stock";
+    stockCell.appendChild(stockBadge);
+  }
+  return stockCell;
 }
 
 // Creates a table cell containing plain text.
@@ -105,7 +122,7 @@ function createProductRow(product) {
 
   productRow.appendChild(createTextCell(product.categoryName || "-"));
   productRow.appendChild(createTextCell("$" + product.price));
-  productRow.appendChild(createTextCell(product.stockCount));
+  productRow.appendChild(createStockCell(product.stockCount));
   productRow.appendChild(createTextCell(formatUpdatedDate(product.updatedAt)));
 
   const actionsCell = document.createElement("td");
@@ -148,6 +165,7 @@ async function loadProducts() {
 // Puts the form back into "add a product" mode with empty fields.
 function resetFormToAddMode() {
   editingProductId = null;
+  extraPhotoUrls = [];
   productForm.reset();
   formHeading.textContent = "Add a Product";
   saveProductButton.textContent = "Add Product";
@@ -166,6 +184,7 @@ async function startEditingProduct(productId) {
     stockInput.value = product.stockCount;
     categorySelect.value = product.categoryId || "";
     photoUrlInput.value = product.photoUrls.length > 0 ? product.photoUrls[0] : "";
+    extraPhotoUrls = product.photoUrls.slice(1);
     formHeading.textContent = "Edit Product";
     saveProductButton.textContent = "Save Changes";
     cancelEditButton.classList.remove("hidden");
@@ -216,7 +235,7 @@ function buildProductRequestBody() {
     price: readWholeNumber(priceInput),
     stockCount: readWholeNumber(stockInput),
     categoryId: categorySelect.value || null,
-    photoUrls: photoUrl ? [photoUrl] : [],
+    photoUrls: photoUrl ? [photoUrl, ...extraPhotoUrls] : [...extraPhotoUrls],
   };
 }
 

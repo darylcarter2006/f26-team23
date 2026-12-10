@@ -27,12 +27,12 @@ function buildAdminRequestOptions(httpMethod) {
   return { method: httpMethod, headers: { "X-Admin-Id": DEMO_ADMIN_USER_ID } };
 }
 
-// Formats an ISO timestamp from the API as a short local date, or "-" when missing.
+// Formats an ISO timestamp from the API as a local date and time, or "-" when missing.
 function formatSubmittedDate(isoTimestamp) {
   if (!isoTimestamp) {
     return "-";
   }
-  return new Date(isoTimestamp).toLocaleDateString();
+  return new Date(isoTimestamp).toLocaleString();
 }
 
 // Creates a table cell containing plain text.
@@ -56,7 +56,7 @@ function createDecisionButton(buttonLabel, buttonClass, application, decision) {
   decisionButton.type = "button";
   decisionButton.className = "mini-btn " + buttonClass;
   decisionButton.textContent = buttonLabel;
-  decisionButton.addEventListener("click", () => decideApplication(application, decision, decisionButton));
+  decisionButton.addEventListener("click", () => decideApplication(application, decision, decisionButton.parentElement));
   return decisionButton;
 }
 
@@ -77,12 +77,20 @@ function createApplicationRow(application) {
   applicationRow.appendChild(businessCell);
 
   applicationRow.appendChild(createTextCell(application.whatSelling));
+  applicationRow.appendChild(createTextCell(application.licensesHeld));
+  applicationRow.appendChild(createTextCell(application.desiredSellingLocation));
   applicationRow.appendChild(createTextCell(application.teamSize));
   applicationRow.appendChild(createTextCell(application.studentId));
   applicationRow.appendChild(createTextCell(formatSubmittedDate(application.createdAt)));
 
   const statusCell = document.createElement("td");
   statusCell.appendChild(createStatusChip(application.status));
+  if (application.reviewedAt) {
+    const reviewedText = document.createElement("div");
+    reviewedText.className = "muted";
+    reviewedText.textContent = "on " + formatSubmittedDate(application.reviewedAt);
+    statusCell.appendChild(reviewedText);
+  }
   applicationRow.appendChild(statusCell);
 
   const actionsCell = document.createElement("td");
@@ -114,6 +122,8 @@ async function loadApplications() {
   const requestPath = "/api/vendor-applications" + (selectedStatus ? "?status=" + encodeURIComponent(selectedStatus) : "");
   try {
     const applications = await sendApiRequest(requestPath, buildAdminRequestOptions("GET"));
+    // Oldest first, so the admin reviews applications in the order they were submitted.
+    applications.sort((first, second) => new Date(first.createdAt) - new Date(second.createdAt));
     renderApplications(applications);
   } catch (loadError) {
     renderApplications([]);
@@ -122,8 +132,11 @@ async function loadApplications() {
 }
 
 // Approves or rejects one application, then reloads the list from the API.
-async function decideApplication(application, decision, clickedButton) {
-  clickedButton.disabled = true;
+// Both buttons in the row are disabled so a second click cannot send a conflicting decision.
+async function decideApplication(application, decision, actionButtons) {
+  for (const button of actionButtons.querySelectorAll("button")) {
+    button.disabled = true;
+  }
   try {
     await sendApiRequest(
       "/api/vendor-applications/" + encodeURIComponent(application.id) + "/" + decision,

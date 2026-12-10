@@ -27,3 +27,6 @@ target/
 *.jar
 !gradle-wrapper.jar
 .gradle/
+
+# JVM crash logs
+hs_err_pid*.log
