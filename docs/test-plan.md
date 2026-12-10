@@ -1,15 +1,15 @@
 **Project Name:** Spartan Marketplace  
 **Version:** 1.0  
 **Date:** 2026-12-09  
-**Purpose:** Verify that every Customer and SysAdmin use case works from the browser through the API to the Neon database, and give a short scenario for the 8-minute final demo.
+**Purpose:** Verify that every Customer, Provider and SysAdmin use case works from the browser through the API to the Neon database, and give a short scenario for the 8-minute final demo.
 
 ## Actors
-- Provider P: a vendor who sells stocked products and answers buy requests (Demo Vendor, Spartan Tech Exchange). Provider scenarios are added by the Provider team member.
+- Provider P: a vendor who sells stocked products and answers buy requests (Demo Vendor, Spartan Tech Exchange).
 - Customer C: a .edu-verified student who browses, buys, sells, reviews and reports (Demo Customer is the seller, Demo Buyer is the buyer).
 - SysAdmin A: platform staff whose email is listed in ADMIN_EMAILS (the admin user).
 
 ## Use Cases
-Shown live (about 4.5 minutes of the shared 8): 1 to 6. Mentioned in one line each: 7 to 16. All scenarios can be run in any order against the seeded demo data. Use the **Acting as** menu in the page header to switch between Demo Customer, Demo Buyer and Demo Vendor (it stands in for the Google login described in the README).
+Shown live (about 4.5 minutes of the shared 8): 1 to 6. Mentioned in one line each: 7 to 19. All scenarios can be run in any order against the seeded demo data. Use the **Acting as** menu in the page header to switch between Demo Customer, Demo Buyer and Demo Vendor (it stands in for the Google login described in the README).
 
 #### 1. Customer: US-2 — Browse and search listings and products (shown live)
 1. Customer C1 opens http://localhost:8080/index.html and sees listings and vendor products from the database.
@@ -83,8 +83,19 @@ Shown live (about 4.5 minutes of the shared 8): 1 to 6. Mentioned in one line ea
 1. SysAdmin A1 opens Vendor Applications and sees the pending application from Campus Bakes.
 2. A1 clicks Approve (or Reject); the application status changes and an approved application creates a vendor.
 
-#### 17. Provider: to be added
-1. Provider scenarios (vendor application, products, accepting requests) are added by the Provider team member.
+#### 17. Provider: US-20 — Apply to become a Vendor (one-line mention)
+1. Customer C1 (Demo Applicant) opens Become a Vendor, fills in the business name, what they are selling, the team size and student ID, and clicks Submit Application.
+2. The application is saved as pending, C1 stays a Customer, and the SysAdmin sees it on Vendor Applications.
+
+#### 18. Provider: US-23 — Publish and manage products (one-line mention)
+1. Provider P1 (Demo Vendor, Spartan Tech Exchange) opens Vendor Products and sees the vendor's current products with price and stock.
+2. P1 adds a product with a title, price in whole dollars, stock count and category, and clicks Add Product.
+3. P1 clicks Edit on a product, changes the price or stock, and saves; the home page shows the new values.
+
+#### 19. Provider: US-24 — Accept or reject a Request to Buy (one-line mention)
+1. Customer C1 (Demo Buyer) clicks Request to Buy on a vendor product.
+2. P1 opens My Transactions, sees the request under "Requests to buy my products", and clicks Accept (or Reject).
+3. Accept creates a transaction and reduces stock; Reject releases the held stock.
 
 ## CROSS-CUTTING TEST SCENARIOS (Non-Functional Requirements)
 
